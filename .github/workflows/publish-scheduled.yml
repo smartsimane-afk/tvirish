@@ -1,0 +1,32 @@
+name: Publish scheduled blog posts
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # every day at 08:00 UTC (8am Irish time in winter, 9am in summer)
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-scheduled
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Move due posts onto the site
+        run: node scripts/publish-scheduled.mjs
+      - name: Commit and push
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Nothing to publish"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish scheduled blog post"
+          git push

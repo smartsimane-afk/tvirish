@@ -3,3 +3,7 @@ firebase.json
 .firebaserc
 firestore.rules
 *.log
+# Not part of the website: the scheduled-post publisher and posts waiting for their date
+scripts
+.github
+scheduled-posts
